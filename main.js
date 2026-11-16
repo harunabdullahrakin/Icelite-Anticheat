@@ -1,161 +1,69 @@
-let isBound = false;
-let scrollTicking = false;
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const rng = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const noise = (seed, n) => { const r = rng(seed), p = Array.from({ length: n + 2 }, r); return x => { const i = Math.floor(x), f = x - i, t = f * f * (3 - 2 * f); return p[i % n] * (1 - t) + p[(i + 1) % n] * t; }; };
 
-function initApp() {
-  if (isBound) return;
-  isBound = true;
-  bindGlobalDelegation();
-  initScrollReveal();
-  initNavbarScroll();
-  initScrollProgress();
-  initHeroVideo();
-  initHeroParallax();
-}
-
-function bindGlobalDelegation() {
-  document.addEventListener('click', (e) => {
-    const faqTrigger = e.target.closest('.faq-trigger');
-    if (faqTrigger) {
-      e.preventDefault();
-      handleFaqAccordionClick(faqTrigger);
-      return;
-    }
-
-    const mobileToggle = e.target.closest('.mobile-toggle');
-    if (mobileToggle) {
-      e.preventDefault();
-      const navLinks = document.querySelector('.nav-links');
-      if (navLinks) navLinks.classList.toggle('open');
-      return;
-    }
-
-    const navLink = e.target.closest('.nav-links a');
-    if (navLink) {
-      const navLinks = document.querySelector('.nav-links');
-      if (navLinks) navLinks.classList.remove('open');
-      return;
-    }
-
-    const insideNav = e.target.closest('.navbar');
-    if (!insideNav) {
-      const navLinks = document.querySelector('.nav-links');
-      if (navLinks && navLinks.classList.contains('open')) {
-        navLinks.classList.remove('open');
+  /* ---------- pixel mountain scene ---------- */
+  const C = { far: '#111830', hill: '#161e3a', dark: '#222939', mid: '#313a50', lit: '#46526d', snow: '#b9c3da', snowS: '#7d89a6', tree: '#0a0c12', ground: '#0e1016', flag: '#3555f0', pole: '#cfd6e6' };
+  function drawScene(cv) {
+    const PX = innerWidth < 700 ? 4 : 6, seed = +cv.dataset.seed || 7, tall = cv.dataset.scene === 'summit';
+    const cols = Math.ceil(innerWidth / PX), rows = 64;
+    cv.width = cols; cv.height = rows; cv.style.aspectRatio = `${cols} / ${rows}`;
+    const g = cv.getContext('2d'), n2 = noise(seed + 9, 64), n1 = noise(seed, 64);
+    const px = (x, y, c) => { g.fillStyle = c; g.fillRect(x, y, 1, 1); };
+    let fl = 0; const base = rows - 6, cx = Math.round(cols / 2), hw = Math.min(46, cols * .4), h = tall ? 46 : 42, peakY = base - h;
+    for (let x = cx - hw; x <= cx + hw; x++) {
+      if (x < 0 || x >= cols) continue;
+      const d = Math.abs(x - cx) / hw, jag = Math.round((n2(x / 3) - .5) * 4);
+      const top = Math.round(peakY + d * h + jag * d);
+      for (let y = top; y < base; y++) {
+        const depth = y - top, left = x < cx; let col = left ? C.dark : C.mid;
+        if (depth < 9 - d * 6 + jag) col = left ? C.snowS : C.snow;
+        else if ((x + y) % 2 === 0 && depth < 14) col = left ? C.dark : C.lit;
+        px(x, y, col);
       }
+      if (x === cx) fl = top;
     }
-  }, { passive: false });
-}
+    for (let y = fl - 10; y < fl; y++) px(cx, y, C.pole); for (let fx = 1; fx < 7; fx++) for (let fy = 0; fy < 3; fy++) px(cx + fx, fl - 10 + fy, C.flag);
+    for (let x = 0; x < cols; x++) { const t = base - 1 - Math.round(n1(x / 20) * 4); for (let y = t; y < rows; y++) px(x, y, C.ground); }
+  }
 
-function handleFaqAccordionClick(trigger) {
-  const currentItem = trigger.closest('.faq-item');
-  if (!currentItem) return;
-  const container = currentItem.closest('.faq-container') || document;
-  const opening = !currentItem.classList.contains('active');
+  /* ---------- stars (fixed, drifts slowly with scroll) ---------- */
+  const sc = $('#stars'); let stars = [], sctx, sw, sh;
+  function initStars() {
+    if (!sc) return; const S = 3; sw = Math.ceil(innerWidth / S); sh = Math.ceil(innerHeight / S);
+    sc.width = sw; sc.height = sh; sctx = sc.getContext('2d'); const R = rng(42);
+    stars = Array.from({ length: Math.round(sw * sh / 4500) }, () => ({ x: Math.floor(R() * sw), y: Math.floor(R() * sh), a: .25 + R() * .6, b: R() > .86 }));
+  }
+  function paintStars(off) {
+    if (!sctx) return; sctx.clearRect(0, 0, sw, sh);
+    for (const s of stars) { const y = ((s.y - off) % sh + sh) % sh; sctx.fillStyle = s.b ? `rgba(95,130,255,${s.a + .2})` : `rgba(255,255,255,${s.a})`; sctx.fillRect(s.x, Math.floor(y), 1, 1); }
+  }
 
-  container.querySelectorAll('.faq-item').forEach(item => {
-    item.classList.remove('active');
-    const button = item.querySelector('.faq-trigger');
-    if (button) button.setAttribute('aria-expanded', 'false');
+  /* ---------- smooth scroll-linked motion ---------- */
+  const scenes = $$('canvas.pixel'), hero = $('.hero-section'), nav = $('.nav-wrapper');
+  let cur = scrollY, raf = 0;
+  function frame() {
+    const target = scrollY; cur += (target - cur) * .09; if (Math.abs(target - cur) < .1) cur = target;
+    paintStars(cur * .05);
+    if (hero && !reduce) { const p = Math.min(cur, hero.offsetHeight); $('.hero-scene').style.transform = `translate3d(0,${p * .16}px,0)`; $('.hero-content').style.transform = `translate3d(0,${p * -.08}px,0)`; $('.hero-content').style.opacity = 1 - Math.min(.6, p / hero.offsetHeight * .9); }
+    raf = cur === target ? 0 : requestAnimationFrame(frame);
+  }
+  const kick = () => { nav && nav.classList.toggle('nav-scrolled', scrollY > 16); if (!raf) raf = requestAnimationFrame(frame); };
+
+  function setup() { scenes.forEach(drawScene); initStars(); paintStars(0); kick(); }
+  addEventListener('scroll', kick, { passive: true });
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(setup, 150); });
+  setup();
+
+  /* ---------- reveal, faq, mobile menu ---------- */
+  const rv = $$('.reveal');
+  if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('reveal-active'); io.unobserve(e.target); } }), { threshold: .1, rootMargin: '0px 0px -40px' }); rv.forEach(el => io.observe(el)); } else rv.forEach(el => el.classList.add('reveal-active'));
+  document.addEventListener('click', e => {
+    const t = e.target.closest('.faq-trigger');
+    if (t) { const item = t.closest('.faq-item'), open = !item.classList.contains('active'); $$('.faq-item', item.parentElement).forEach(i => { i.classList.remove('active'); $('.faq-trigger', i).setAttribute('aria-expanded', 'false'); }); if (open) { item.classList.add('active'); t.setAttribute('aria-expanded', 'true'); } return; }
+    const links = $('.nav-links'); if (!links) return;
+    if (e.target.closest('.mobile-toggle')) links.classList.toggle('open'); else links.classList.remove('open');
   });
-
-  if (opening) {
-    currentItem.classList.add('active');
-    trigger.setAttribute('aria-expanded', 'true');
-  }
-}
-
-function initScrollReveal() {
-  const reveals = document.querySelectorAll('.reveal');
-  if (!reveals.length || !('IntersectionObserver' in window)) {
-    reveals.forEach(el => el.classList.add('reveal-active'));
-    return;
-  }
-
-  const observer = new IntersectionObserver((entries, obs) => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.add('reveal-active');
-      obs.unobserve(entry.target);
-    });
-  }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
-
-  reveals.forEach(el => observer.observe(el));
-}
-
-function initNavbarScroll() {
-  const navWrapper = document.querySelector('.nav-wrapper');
-  if (!navWrapper) return;
-
-  window.addEventListener('scroll', () => {
-    if (scrollTicking) return;
-    scrollTicking = true;
-    requestAnimationFrame(() => {
-      const y = window.scrollY;
-      navWrapper.classList.toggle('nav-scrolled', y > 24);
-      scrollTicking = false;
-    });
-  }, { passive: true });
-}
-
-function initScrollProgress() {
-  const progress = document.querySelector('.scroll-progress span');
-  if (!progress) return;
-
-  let ticking = false;
-  const update = () => {
-    const root = document.documentElement;
-    const max = Math.max(1, root.scrollHeight - root.clientHeight);
-    const ratio = Math.min(1, Math.max(0, window.scrollY / max));
-    progress.style.transform = `scaleX(${ratio})`;
-    ticking = false;
-  };
-
-  update();
-  window.addEventListener('scroll', () => {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(update);
-  }, { passive: true });
-  window.addEventListener('resize', update, { passive: true });
-}
-
-function initHeroParallax() {
-  const hero = document.querySelector('.hero-section');
-  const media = document.querySelector('.hero-media');
-  const content = document.querySelector('.hero-content');
-  if (!hero || !media || !content || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-  let ticking = false;
-  const update = () => {
-    const y = Math.min(window.scrollY, hero.offsetHeight);
-    const progress = Math.min(1, y / Math.max(1, hero.offsetHeight));
-    media.style.transform = `translate3d(0, ${progress * 34}px, 0)`;
-    content.style.transform = `translate3d(0, ${progress * -18}px, 0)`;
-    content.style.opacity = `${1 - Math.min(.3, progress * .42)}`;
-    ticking = false;
-  };
-
-  update();
-  window.addEventListener('scroll', () => {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(update);
-  }, { passive: true });
-}
-
-function initHeroVideo() {
-  const video = document.querySelector('.hero-video');
-  if (!video) return;
-  video.muted = true;
-  video.playsInline = true;
-  const playPromise = video.play();
-  if (playPromise && typeof playPromise.catch === 'function') {
-    playPromise.catch(() => {});
-  }
-}
-
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initApp, { once: true });
-} else {
-  initApp();
-}
+})();
