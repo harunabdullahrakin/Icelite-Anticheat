@@ -36,21 +36,14 @@
         <div class="doc-card reveal">
           <h2>Quickstart Setup (60 Seconds)</h2>
           <ol>
-            <li>Download the Icelite Anticheat <code>.jar</code> file provided with your license.</li>
+            <li>Download the Loader <code>.jar</code> file provided with your license.</li>
             <li>Place the <code>.jar</code> into your server's <code>/plugins</code> directory.</li>
             <li>Restart your Minecraft server or execute your server start script.</li>
-            <li>Open <code>plugins/Icelite/config.yml</code> and paste your authorization key.</li>
-            <li>Run <code>/icelite reload</code> in console or in-game.</li>
+            <li>Open <code>plugins/IceliteLoader/config.yml</code> and paste your authorization key, along with a specific server-id</li>
+            <li>Run <code>/restart</code> in console or in-game.</li>
           </ol>
           <div class="code-block">license-key: "YOUR-LICENSE-KEY"
-webhook:
-  enabled: true
-  discord-url: "https://discord.com/api/webhooks/..."
-checks:
-  combat:
-    reach:
-      max-distance: 3.00
-      action: "CANCEL_ATTACK"</div>
+server-id: "put-anything-specific"</div>
         </div>
 
         <div class="section-heading reveal" style="margin-top: 60px; margin-bottom: 30px;">
@@ -58,16 +51,6 @@ checks:
           <h2>General Questions</h2>
         </div>
 
-        <div class="faq-container reveal">
-          <div class="faq-item active">
-            <button aria-expanded="true" class="faq-trigger" type="button">
-              <span>Does Icelite require players to install any client-side mod?</span>
-              <svg class="faq-icon" fill="none" stroke-width="2.5" viewbox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
-            </button>
-            <div class="faq-content">
-              No. Icelite is 100% server-side. Players connect using vanilla Minecraft or any standard client without installing mods, certificates, or background software.
-            </div>
-          </div>
 
           <div class="faq-item">
             <button aria-expanded="false" class="faq-trigger" type="button">
@@ -75,7 +58,7 @@ checks:
               <svg class="faq-icon" fill="none" stroke-width="2.5" viewbox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </button>
             <div class="faq-content">
-              Icelite supports Spigot, Paper, Purpur, Pufferfish, and Folia from 1.8.8 all the way up to 1.21+. Proxy networks using BungeeCord or Velocity are supported out of the box.
+              Icelite supports Spigot, Paper, Purpur, Pufferfish, and Folia from 1.8.8 all the way up to 26.2+. Proxy networks using BungeeCord or Velocity are supported out of the box.
             </div>
           </div>
 
@@ -95,17 +78,7 @@ checks:
               <svg class="faq-icon" fill="none" stroke-width="2.5" viewbox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </button>
             <div class="faq-content">
-              Yes. Through <code>config.yml</code>, you can configure world-specific profiles, disable specific movement checks in lobby worlds, or adjust combat cancel thresholds for competitive arenas.
-            </div>
-          </div>
-
-          <div class="faq-item">
-            <button aria-expanded="false" class="faq-trigger" type="button">
-              <span>What commands are available for administrators?</span>
-              <svg class="faq-icon" fill="none" stroke-width="2.5" viewbox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
-            </button>
-            <div class="faq-content">
-              Key commands include <code>/icelite reload</code>, <code>/icelite alerts</code> (toggles staff notifications), <code>/icelite inspect &lt;player&gt;</code> (displays real-time packet telemetry), and <code>/icelite freeze &lt;player&gt;</code>.
+              Yes. Through <code>checks.yml</code>, you can configure world-specific profiles, disable specific movement checks in lobby worlds, or adjust combat cancel thresholds for competitive arenas.
             </div>
           </div>
         </div>
@@ -113,9 +86,8 @@ checks:
         <div class="doc-card reveal delay-1" style="margin-top: 50px;">
           <h2>Staff Permissions Reference</h2>
           <ul>
-            <li><code>icelite.admin</code> — Full access to all Icelite commands, reloading, and configurations.</li>
+            <li><code>icelite.command.*</code> — Full access to all Icelite commands, reloading, and configurations.</li>
             <li><code>icelite.alerts</code> — Receive in-game real-time violation notices with click-to-teleport.</li>
-            <li><code>icelite.inspect</code> — Permission to view live combat metrics and heuristic logs.</li>
             <li><code>icelite.bypass</code> — Immunity from active anticheat cancellation and checks (intended for testing).</li>
           </ul>
         </div>
