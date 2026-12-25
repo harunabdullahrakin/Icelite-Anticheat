@@ -5,7 +5,7 @@
   const noise = (seed, n) => { const r = rng(seed), p = Array.from({ length: n + 2 }, r); return x => { const i = Math.floor(x), f = x - i, t = f * f * (3 - 2 * f); return p[i % n] * (1 - t) + p[(i + 1) % n] * t; }; };
 
   /* ---------- pixel mountain scene ---------- */
-  const C = { far: '#111830', hill: '#161e3a', dark: '#222939', mid: '#313a50', lit: '#46526d', snow: '#b9c3da', snowS: '#7d89a6', tree: '#0a0c12', ground: '#0e1016', flag: '#3555f0', pole: '#cfd6e6' };
+  const C = { far: '#0d1d32', hill: '#102844', dark: '#173452', mid: '#24496d', lit: '#3b6c99', snow: '#b9e7ff', snowS: '#76b8e8', tree: '#091522', ground: '#07101c', flag: '#65b6ff', pole: '#e0f4ff' };
   function drawScene(cv) {
     const PX = innerWidth < 700 ? 4 : 6, seed = +cv.dataset.seed || 7, tall = cv.dataset.scene === 'summit';
     const cols = Math.ceil(innerWidth / PX), rows = 64;
@@ -38,7 +38,7 @@
   }
   function paintStars(off) {
     if (!sctx) return; sctx.clearRect(0, 0, sw, sh);
-    for (const s of stars) { const y = ((s.y - off) % sh + sh) % sh; sctx.fillStyle = s.b ? `rgba(95,130,255,${s.a + .2})` : `rgba(255,255,255,${s.a})`; sctx.fillRect(s.x, Math.floor(y), 1, 1); }
+    for (const s of stars) { const y = ((s.y - off) % sh + sh) % sh; sctx.fillStyle = s.b ? `rgba(119,205,255,${s.a + .2})` : `rgba(201,229,255,${s.a})`; sctx.fillRect(s.x, Math.floor(y), 1, 1); }
   }
 
   /* ---------- smooth scroll-linked motion ---------- */
@@ -64,6 +64,6 @@
     const t = e.target.closest('.faq-trigger');
     if (t) { const item = t.closest('.faq-item'), open = !item.classList.contains('active'); $$('.faq-item', item.parentElement).forEach(i => { i.classList.remove('active'); $('.faq-trigger', i).setAttribute('aria-expanded', 'false'); }); if (open) { item.classList.add('active'); t.setAttribute('aria-expanded', 'true'); } return; }
     const links = $('.nav-links'); if (!links) return;
-    if (e.target.closest('.mobile-toggle')) links.classList.toggle('open'); else links.classList.remove('open');
+    if (e.target.closest('.mobile-toggle')) { const open = links.classList.toggle('open'); $('.mobile-toggle').setAttribute('aria-expanded', String(open)); } else { links.classList.remove('open'); const toggle = $('.mobile-toggle'); if (toggle) toggle.setAttribute('aria-expanded', 'false'); }
   });
 })();

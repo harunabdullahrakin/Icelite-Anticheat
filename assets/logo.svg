@@ -16,26 +16,26 @@
     </filter>
   </defs>
 
-  
+
   <circle cx="100" cy="100" r="75" fill="#38bdf8" opacity="0.15" filter="url(#iceGlow)"/>
 
-  
-  <path d="M100 22 L162 48 V105 C162 142 135 171 100 182 C65 171 38 142 38 105 V48 Z" 
+
+  <path d="M100 22 L162 48 V105 C162 142 135 171 100 182 C65 171 38 142 38 105 V48 Z"
         stroke="url(#glowGrad)" stroke-width="3" fill="#0b1329" fill-opacity="0.75" />
 
-  
-  <path d="M100 32 L150 54 V102 C150 134 128 158 100 168 C72 158 50 134 50 102 V54 Z" 
+
+  <path d="M100 32 L150 54 V102 C150 134 128 158 100 168 C72 158 50 134 50 102 V54 Z"
         fill="url(#iceGrad)" opacity="0.25"/>
 
-  
+
   <polygon points="100,45 128,96 100,152 72,96" fill="url(#iceGrad)" filter="url(#iceGlow)" opacity="0.95" />
-  
-  
+
+
   <polygon points="100,45 128,96 100,108" fill="#e0f2fe" opacity="0.85"/>
   <polygon points="100,45 72,96 100,108" fill="#38bdf8" opacity="0.6"/>
   <polygon points="100,152 128,96 100,108" fill="#1d4ed8" opacity="0.7"/>
   <polygon points="100,152 72,96 100,108" fill="#0284c7" opacity="0.8"/>
 
-  
+
   <circle cx="100" cy="102" r="3.5" fill="#ffffff" filter="url(#iceGlow)"/>
 </svg>
