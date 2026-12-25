@@ -28,7 +28,7 @@
     for (let y = fl - 10; y < fl; y++) px(cx, y, C.pole); for (let fx = 1; fx < 7; fx++) for (let fy = 0; fy < 3; fy++) px(cx + fx, fl - 10 + fy, C.flag);
     for (let x = 0; x < cols; x++) { const t = base - 1 - Math.round(n1(x / 20) * 4); for (let y = t; y < rows; y++) px(x, y, C.ground); }
   }
-
+ ;
   /* ---------- stars (fixed, drifts slowly with scroll) ---------- */
   const sc = $('#stars'); let stars = [], sctx, sw, sh;
   function initStars() {
